@@ -10,6 +10,7 @@ DROP TABLE IF EXISTS orders CASCADE;
 DROP TABLE IF EXISTS cart_items CASCADE;
 DROP TABLE IF EXISTS products CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS artists CASCADE;
 
 -- ============================================================
 -- Table: users
@@ -34,12 +35,25 @@ COMMENT ON TABLE users IS 'User profiles linked to Firebase Auth UID';
 COMMENT ON COLUMN users.clave_tipo IS 'Security question type: 1=Madre, 2=Mascota, 3=Color';
 
 -- ============================================================
+-- Table: artists
+-- ============================================================
+CREATE TABLE artists (
+    id          SERIAL PRIMARY KEY,
+    nombre      VARCHAR(150) NOT NULL,
+    descripcion TEXT,
+    imagen      VARCHAR(500) NOT NULL,
+    ubicacion   VARCHAR(150),
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================================
 -- Table: products
 -- Product catalog: name, price, image, description
 -- SRS: Section 14.2, Data Dictionary
 -- ============================================================
 CREATE TABLE products (
     id          SERIAL PRIMARY KEY,
+    artist_id   INTEGER REFERENCES artists(id) ON DELETE SET NULL,
     nombre      VARCHAR(200) NOT NULL,
     precio      INTEGER NOT NULL CHECK (precio >= 0),
     imagen      VARCHAR(500) NOT NULL,
@@ -50,6 +64,7 @@ CREATE TABLE products (
 );
 
 CREATE INDEX idx_products_categoria ON products(categoria);
+CREATE INDEX idx_products_artist_id ON products(artist_id);
 CREATE INDEX idx_products_precio ON products(precio);
 
 COMMENT ON TABLE products IS 'Product catalog stored in PostgreSQL per FR-003';
@@ -127,12 +142,40 @@ COMMENT ON COLUMN order_items.product_price IS 'Price snapshot at time of purcha
 -- Sample Data: 5 products (admin seed)
 -- Matches database/adminQueries/products_insert.sql
 -- ============================================================
+INSERT INTO artists (nombre, descripcion, imagen, ubicacion) VALUES
+(
+    'Doña Gloria',
+    'Dedicada artesana colombiana de cojinería hecha a mano.',
+    'img/doñaelena.png',
+    'Colombia'
+);
+
 INSERT INTO products (nombre, precio, imagen, descripcion, categoria, stock) VALUES
 ('Cojín Artesanal Tejido', 85000, 'img/cojin1.jpg', 'Cojín tejido a mano por artesanos de Nariño. Patrón tradicional combinado con colores vibrantes.', 'Decoración', 15),
 ('Vela Aromática Sábila', 45000, 'img/vela1.jpg', 'Vela de cera natural con aroma de sábila. Producción artesanal con aceites esenciales.', 'Cosmética', 30),
 ('Frasco de Miel Silvestre', 35000, 'img/miel1.jpg', 'Miel pura de apicultores del Eje Cafetero. Recolectada de forma sostenible.', 'Alimentación', 25),
 ('Bolso de Cumare', 120000, 'img/bolso1.jpg', 'Bolso tejido con fibra de cumare por comunidades del Magdalena Medio.', 'Accesorios', 8),
 ('Cerámica Raku Tradicional', 180000, 'img/ceramica1.jpg', 'Pieza de cerámica procesada con técnica Raku. Cada pieza es única y decorada a mano.', 'Decoración', 5);
+
+INSERT INTO products (artist_id, nombre, precio, imagen, descripcion, categoria, stock)
+SELECT
+    a.id,
+    p.nombre,
+    p.precio,
+    p.imagen,
+    p.descripcion,
+    p.categoria,
+    p.stock
+FROM artists a
+CROSS JOIN (
+    VALUES
+        ('Cojín Bordado', 100000, 'img/cojinbordado.jpg', 'Medidas 30x30', 'Decoración', 999),
+        ('Cojín Bordado Color a Escoger', 100000, 'img/cojinbordado.jpg', 'Medidas 30x30', 'Decoración', 999),
+        ('Cojín Crochet', 100000, 'img/cojincrochet.jpg', 'Medidas 30x30', 'Decoración', 999),
+        ('Cojín Macramé', 100000, 'img/cojinmacrame.jpg', 'Medidas 30x30 cm', 'Decoración', 999),
+        ('Cojín Macramé Color a Escoger', 100000, 'img/cojinmacrame.jpg', 'Medidas 30x30', 'Decoración', 999)
+) AS p(nombre, precio, imagen, descripcion, categoria, stock)
+WHERE a.nombre = 'Doña Gloria';
 
 -- ============================================================
 -- Indexes for foreign key performance (PERF-003)
@@ -144,7 +187,8 @@ CREATE INDEX idx_orders_user_fecha ON orders(user_id, fecha DESC);
 -- ============================================================
 -- Sequence owners (for SERIAL columns)
 -- ============================================================
-ALTER SEQUENCE products_id_seq RESTART WITH 6;
+ALTER SEQUENCE artists_id_seq RESTART WITH 2;
+ALTER SEQUENCE products_id_seq RESTART WITH 11;
 ALTER SEQUENCE cart_items_id_seq RESTART WITH 1;
 ALTER SEQUENCE orders_id_seq RESTART WITH 1;
 ALTER SEQUENCE order_items_id_seq RESTART WITH 1;

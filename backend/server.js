@@ -12,6 +12,7 @@ app.use(express.json());
 
 // Routes (individual route files per domain)
 app.use('/api/products', require('./src/routes/products'));
+app.use('/api/artists', require('./src/routes/artists'));
 app.use('/api/cart', require('./src/routes/cart'));
 app.use('/api/orders', require('./src/routes/orders'));
 app.use('/api/users', require('./src/routes/users'));
