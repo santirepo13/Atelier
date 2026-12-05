@@ -1,5 +1,6 @@
 import * as cartController from '../controllers/cartController.js';
 import { formatCOP } from '../utils/format.js';
+import { getProductImagePath } from '../utils/productPresentation.js';
 
 export async function updateCartUI() {
   try {
@@ -17,8 +18,9 @@ export async function updateCartUI() {
       const li = document.createElement('li');
       li.style.marginBottom = '8px';
       li.style.fontSize = '14px';
+      const imagePath = getProductImagePath(item.imagen);
       li.innerHTML = `
-        <img src="../${item.imagen}" width="24" style="vertical-align:middle;border-radius:6px;margin-right:5px;">
+        <img src="${imagePath}" width="24" style="vertical-align:middle;border-radius:6px;margin-right:5px;">
         ${item.nombre} — ${formatCOP(item.precio)} × ${item.quantity}
         <button class="eliminar-carrito" data-id="${item.id}"
           style="margin-left:8px;background:red;color:#fff;border:none;border-radius:6px;padding:2px 8px;cursor:pointer;">×</button>

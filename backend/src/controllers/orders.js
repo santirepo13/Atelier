@@ -20,6 +20,22 @@ exports.create = async (req, res, next) => {
       return res.status(400).json({ error: 'El carrito está vacío' });
     }
 
+    for (const item of items) {
+      const productResult = await client.query(
+        queries.products.get_by_id_for_update,
+        [item.product_id]
+      );
+      const stock = Number(productResult.rows[0]?.stock || 0);
+      if (stock <= 0) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({ error: 'Producto agotado' });
+      }
+      if (Number(item.quantity) > stock) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({ error: 'La cantidad solicitada supera la disponibilidad' });
+      }
+    }
+
     const total = items.reduce((sum, item) => sum + (item.precio * item.quantity), 0);
 
     // Insert order header

@@ -2,6 +2,7 @@ import { showLoader, hideLoader } from './components/loader.js';
 import * as productView from './views/productView.js';
 import * as cartView from './views/cartView.js';
 import * as paymentView from './views/paymentView.js';
+import * as articleDetailView from './views/articleDetailView.js';
 import { init as initHistory } from './views/orderView.js';
 
 showLoader();
@@ -50,20 +51,29 @@ function initEvents() {
   });
 }
 
-export function init() {
+export async function init() {
   initMenu();
   initCart();
   initEvents();
   paymentView.init();
 
-  if (document.getElementById('carousel-track')) {
-    productView.init();
-  }
-
-  if (document.getElementById('historialWrapper')) {
-    initHistory().finally(() => hideLoader());
-  } else {
-    cartView.updateCartUI().finally(() => hideLoader());
+  try {
+    if (document.getElementById('carousel-track')) {
+      await productView.initCarousel();
+    }
+    if (document.getElementById('catalogoProductos')) {
+      await productView.initCatalog();
+    }
+    if (document.getElementById('articleDetail')) {
+      await articleDetailView.init();
+    }
+    if (document.getElementById('historialWrapper')) {
+      await initHistory();
+    } else {
+      await cartView.updateCartUI();
+    }
+  } finally {
+    hideLoader();
   }
 }
 

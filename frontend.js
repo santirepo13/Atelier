@@ -37,7 +37,12 @@ function serveFile(filePath, res, notFoundMsg) {
       }
       return;
     }
-    res.writeHead(200, {'Content-Type': getMime(filePath)});
+    res.writeHead(200, {
+      'Content-Type': getMime(filePath),
+      'Cache-Control': 'no-store, max-age=0, must-revalidate',
+      Pragma: 'no-cache',
+      Expires: '0',
+    });
     res.end(data);
   });
 }

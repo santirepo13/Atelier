@@ -18,8 +18,8 @@ CREATE INDEX IF NOT EXISTS idx_products_artist_id
 INSERT INTO artists (nombre, descripcion, imagen, ubicacion)
 SELECT
     'Doña Gloria',
-    'Dedicada artesana colombiana de cojinería hecha a mano.',
-    'img/doñaelena.png',
+    'Artesana colombiana con una colección demo de decoración, cosmética, alimentación y accesorios de inspiración artesanal.',
+    'img/donagloria.png',
     'Colombia'
 WHERE NOT EXISTS (
     SELECT 1
@@ -34,6 +34,4 @@ SET artist_id = (
     WHERE nombre = 'Doña Gloria'
     ORDER BY id
     LIMIT 1
-)
-WHERE id IN (6, 7, 8, 9, 10)
-  AND artist_id IS NULL;
+);

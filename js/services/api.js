@@ -6,6 +6,7 @@ export async function fetchAPI(endpoint, options = {}) {
   const token = await getAuthToken();
   const url = `${API_BASE}${endpoint}?v=${VERSION}`;
   const res = await fetch(url, {
+    cache: 'no-store',
     ...options,
     headers: {
       'Content-Type': 'application/json',

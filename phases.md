@@ -10,7 +10,7 @@
 - Created: `database/schema/init_schema.sql`
 - Contains all 5 tables: users, products, cart_items, orders, order_items
 - Includes indexes, constraints, CHECK rules per SRS.md Section 14.2
-- Includes sample data (5 products) for seeding
+- Includes the canonical 20-product demo catalog for seeding
 - **Action required:** Run on PostgreSQL `87.239.135.39`:
   ```bash
   psql -h 87.239.135.39 -U <user> -d atelier -f database/schema/init_schema.sql
@@ -104,6 +104,11 @@
   - Test API endpoints with curl
   - Configure VS Code Live Server for `views/`
   - Full end-to-end test with Firebase Auth + PostgreSQL
+
+## Catalog Data
+- Status: ⚪ Pending
+- Catalog seed and migration define 20 products.
+- Migration validation must be run before marking this catalog entry complete.
 
 ---
 

@@ -1,1 +1,10 @@
-SELECT id, nombre, precio, imagen, descripcion, categoria FROM products ORDER BY id;
+SELECT
+  id,
+  nombre,
+  precio,
+  imagen,
+  descripcion,
+  categoria,
+  COALESCE(stock, 0) AS stock
+FROM products
+ORDER BY id;

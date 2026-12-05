@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artículo - ATELIER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div id="globalLoader" class="global-loader"><div class="loader-spinner"></div></div>
+
+  <header>
+    <a href="index.html" class="logo-link" aria-label="Volver al inicio"><div class="logo-slogan"><img src="../img/imagenLogo.png" alt="Logo ATELIER" /></div></a>
+    <div class="botones-header">
+      <div class="menu"><a class="header-link" href="index.html">Inicio</a></div>
+      <div class="menu"><a class="header-link" href="catalogo.html">Catálogo</a></div>
+      <div class="menu"><button onclick="location.href='/views/login.html'">Iniciar Sesión</button></div>
+    </div>
+  </header>
+
+  <div id="btnMenuHamburguesa" class="hamburger" style="display:none;"><button aria-label="Abrir menú">&#9776;</button></div>
+  <nav id="sidebarMenu" class="sidebar-menu">
+    <div class="sidebar-header"><span style="font-size:1.2em;font-weight:bold;">Menú</span><button id="btnCerrarSidebar" aria-label="Cerrar menú">&times;</button></div>
+    <ul class="sidebar-lista">
+      <li><a href="index.html">Inicio</a></li><li><a href="catalogo.html">Catálogo</a></li>
+      <li class="sidebar-user-li"><button id="sidebarUserBtn" class="usuario-btn">Iniciar Sesión</button><div id="sidebarUserMenu" class="sidebar-user-menu"><button id="sidebarHistorialBtn">Historial</button><button id="sidebarLogoutBtn">Cerrar sesión</button></div></li>
+    </ul>
+  </nav>
+
+  <nav>
+    <div class="carrito-container">
+      <div class="carrito-icono" id="carritoToggle">🛒<span class="contador">0</span></div>
+      <div class="carrito-popup" id="carritoPopup"><h4>Tu carrito</h4><ul></ul><button class="btn-comprar" id="finalizarCompra">Finalizar compra</button></div>
+    </div>
+  </nav>
+
+  <main class="article-main">
+    <nav class="breadcrumbs" aria-label="Migas de pan"><a href="index.html">Inicio</a><span aria-hidden="true">›</span><a href="catalogo.html">Catálogo</a><span aria-hidden="true">›</span><span id="articleBreadcrumbName" aria-current="page"></span></nav>
+    <section id="articleDetail" aria-live="polite"></section>
+  </main>
+
+  <div id="customPagoOverlay" class="custom-pago-overlay"><div id="customPagoModal" class="custom-pago-modal"></div></div>
+
+  <footer>
+    <div class="footer-container"><div class="footer-logo"><img src="../img/imagenLogo.png" alt="Logo ATELIER" /><p>Arte que cuenta historias</p></div><div class="footer-contacto"><h4>Contacto</h4><p>Email: contacto@atelier.com</p><p>Tel: +57 300 000 0000</p><p>Ubicación: Medellín, Colombia</p></div><div class="footer-redes"><h4>Síguenos</h4><div class="iconos-redes"><a href="#"><img src="../img/facebook.png" alt="Facebook"></a><a href="#"><img src="../img/social.png" alt="Instagram"></a><a href="#"><img src="../img/tik-tok.png" alt="Tiktok"></a></div></div></div>
+    <div class="footer-bottom"><p>&copy; 2025 ATELIER. Todos los derechos reservados.</p></div>
+  </footer>
+
+  <script type="module" src="../js/version.js"></script>
+  <script type="module" src="../js/app.js"></script>
+  <script type="module" src="../js/auth-state.js"></script>
+</body>
+</html>
