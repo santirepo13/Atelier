@@ -7,22 +7,6 @@ import { init as initHistory } from './views/orderView.js';
 
 showLoader();
 
-function initMenu() {
-  const btnHamb = document.getElementById('btnMenuHamburguesa');
-  const sidebar = document.getElementById('sidebarMenu');
-  const btnCerrar = document.getElementById('btnCerrarSidebar');
-
-  btnHamb?.addEventListener('click', () => sidebar.classList.add('active'));
-  btnCerrar?.addEventListener('click', () => sidebar.classList.remove('active'));
-
-  sidebar?.querySelectorAll('.submenu-toggle').forEach(btn => {
-    btn.onclick = () => {
-      const submenu = btn.nextElementSibling;
-      if (submenu) submenu.classList.toggle('active');
-    };
-  });
-}
-
 function initCart() {
   const carritoToggle = document.getElementById('carritoToggle');
   const carritoPopup = document.getElementById('carritoPopup');
@@ -52,7 +36,6 @@ function initEvents() {
 }
 
 export async function init() {
-  initMenu();
   initCart();
   initEvents();
   paymentView.init();

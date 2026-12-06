@@ -16,6 +16,10 @@
     <a href="index.html" class="logo-link" aria-label="Volver al inicio"><div class="logo-slogan"><img src="../img/imagenLogo.png" alt="Logo ATELIER" /></div></a>
     <div class="botones-header">
       <div class="menu"><a class="header-link" href="index.html">Inicio</a></div>
+      <div class="menu dropdown product-nav-desktop" data-product-navigation="desktop">
+        <button class="product-nav-root-toggle" type="button" aria-expanded="false" aria-controls="submenuProductos">Productos ▼</button>
+        <div id="submenuProductos" class="subcategorias product-navigation-dropdown" hidden><div data-product-navigation-items></div></div>
+      </div>
       <div class="menu"><a class="header-link" href="catalogo.html">Catálogo</a></div>
       <div class="menu"><button onclick="location.href='/views/login.html'">Iniciar Sesión</button></div>
     </div>
@@ -25,7 +29,12 @@
   <nav id="sidebarMenu" class="sidebar-menu">
     <div class="sidebar-header"><span style="font-size:1.2em;font-weight:bold;">Menú</span><button id="btnCerrarSidebar" aria-label="Cerrar menú">&times;</button></div>
     <ul class="sidebar-lista">
-      <li><a href="index.html">Inicio</a></li><li><a href="catalogo.html">Catálogo</a></li>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="catalogo.html">Catálogo</a></li>
+      <li class="product-nav-mobile" data-product-navigation="mobile">
+        <button class="submenu-toggle product-nav-root-toggle" type="button" aria-expanded="false" aria-controls="mobileProductSubmenu">Productos ▼</button>
+        <div data-product-navigation-items></div>
+      </li>
       <li class="sidebar-user-li"><button id="sidebarUserBtn" class="usuario-btn">Iniciar Sesión</button><div id="sidebarUserMenu" class="sidebar-user-menu"><button id="sidebarHistorialBtn">Historial</button><button id="sidebarLogoutBtn">Cerrar sesión</button></div></li>
     </ul>
   </nav>
@@ -50,6 +59,7 @@
   </footer>
 
   <script type="module" src="../js/version.js"></script>
+  <script type="module" src="../js/siteNavigation.js"></script>
   <script type="module" src="../js/app.js"></script>
   <script type="module" src="../js/auth-state.js"></script>
 </body>

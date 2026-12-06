@@ -5,7 +5,10 @@ import { formatCOP } from '../utils/format.js';
 import {
   filterAdvancedProducts,
   filterBasicProducts,
+  filterTaxonomyProducts,
+  getCatalogTaxonomy,
   getActiveAdvancedCriteriaCount,
+  normalizeText,
   validatePriceRange,
 } from '../utils/productFilters.js';
 import {
@@ -20,6 +23,7 @@ const itemWidth = 220;
 let allCatalogProducts = [];
 let catalogSearchInitialized = false;
 let clearCatalogSearchControls = () => {};
+let currentTaxonomy = {};
 
 export async function initCarousel() {
   const track = document.getElementById('carousel-track');
@@ -46,17 +50,19 @@ export async function initCatalog() {
   try {
     allCatalogProducts = await productController.getCatalogProducts();
     const initialState = getSearchStateFromUrl(allCatalogProducts);
+    currentTaxonomy = initialState.taxonomy;
     if (!catalogSearchInitialized) {
       const searchView = initCatalogSearch({
         products: allCatalogProducts,
         initialState,
         onSearch: applyCatalogSearch,
-        onClear: clearCatalogSearch,
+       onClear: clearCatalogSearch,
       });
       clearCatalogSearchControls = searchView?.clearSearchControls || clearCatalogSearchControls;
       catalogSearchInitialized = true;
       window.addEventListener('popstate', () => {
         const state = getSearchStateFromUrl(allCatalogProducts);
+        currentTaxonomy = state.taxonomy;
         restoreSearchControls(state);
         applySearchState(state, false);
       });
@@ -110,30 +116,34 @@ export function renderCatalog(products, hasActiveSearch = false) {
 }
 
 function applyCatalogSearch(searchState) {
-  applySearchState(searchState, true);
+  applySearchState({ ...searchState, taxonomy: currentTaxonomy }, true);
 }
 
 function clearCatalogSearch(mode = 'basic', replaceHistory = false) {
   const updateHistory = replaceHistory ? 'replaceState' : 'pushState';
-  window.history[updateHistory]({}, '', window.location.pathname);
+  const taxonomy = getTaxonomyFromUrl(allCatalogProducts).taxonomy;
+  currentTaxonomy = taxonomy;
+  window.history[updateHistory]({}, '', buildUrl({ taxonomy }));
   clearCatalogSearchControls(mode);
-  applySearchState({ mode: 'basic' }, false);
+  applySearchState({ mode: 'basic', taxonomy }, false);
 }
 
 function applySearchState(searchState, updateUrl) {
-  if (updateUrl) window.history.pushState({}, '', buildSearchUrl(searchState));
+  const taxonomy = searchState.taxonomy || currentTaxonomy;
+  const state = { ...searchState, taxonomy };
+  currentTaxonomy = taxonomy;
+  if (updateUrl) window.history.pushState({}, '', buildUrl(state));
 
-  const filteredProducts = searchState.mode === 'advanced'
-    ? filterAdvancedProducts(allCatalogProducts, searchState.filters)
-    : searchState.term
-      ? filterBasicProducts(allCatalogProducts, searchState.field, searchState.term)
-      : allCatalogProducts;
-  const hasActiveSearch = searchState.mode === 'advanced'
-    ? Boolean(searchState.filters && Object.values(searchState.filters).some(value => value !== null && value !== ''))
-    : Boolean(searchState.term);
+  let filteredProducts = filterTaxonomyProducts(allCatalogProducts, taxonomy);
+  if (state.mode === 'advanced') filteredProducts = filterAdvancedProducts(filteredProducts, state.filters);
+  if (state.mode === 'basic' && state.term) filteredProducts = filterBasicProducts(filteredProducts, state.field, state.term);
+  const hasActiveSearch = hasActiveTaxonomy(taxonomy) || state.mode === 'advanced'
+    ? hasActiveTaxonomy(taxonomy) || Boolean(state.filters && Object.values(state.filters).some(value => value !== null && value !== ''))
+    : Boolean(state.term);
 
   renderCatalog(filteredProducts, hasActiveSearch);
   updateResultsSummary(filteredProducts.length, allCatalogProducts.length, hasActiveSearch);
+  updateTaxonomyFilterControl(taxonomy);
 }
 
 function updateResultsSummary(resultCount, totalCount, hasActiveSearch) {
@@ -145,38 +155,63 @@ function updateResultsSummary(resultCount, totalCount, hasActiveSearch) {
 }
 
 function getSearchStateFromUrl(products) {
+  const taxonomyState = getTaxonomyFromUrl(products);
   const params = new URLSearchParams(window.location.search);
   const mode = params.get('mode');
   if (mode === 'basic') {
     const field = params.get('field');
     const term = params.get('term')?.trim();
-    if (['nombre', 'categoria', 'descripcion'].includes(field) && term) return { mode, field, term };
-    return { mode: 'basic' };
+    if (['nombre', 'categoria', 'descripcion'].includes(field) && term) return { mode, field, term, taxonomy: taxonomyState.taxonomy };
+    return { mode: 'basic', taxonomy: taxonomyState.taxonomy };
   }
   if (mode === 'advanced') {
     const filters = {
       text: params.get('text') || '',
-      category: params.get('category') || '',
+       category: params.get('searchCategory') || '',
       availability: params.get('availability') || '',
       minPrice: params.get('minPrice'),
       maxPrice: params.get('maxPrice'),
     };
-    const categoryValues = new Set(products.map(product => String(product?.categoria ?? '').trim()));
+    const categoryValues = new Set(products.map(product => normalizeText(product?.categoria)));
     const priceValues = [filters.minPrice, filters.maxPrice];
     const pricesAreValid = priceValues.every(value => value === null || /^\d+$/.test(value));
-    const categoryIsValid = !filters.category || categoryValues.has(filters.category);
+    const categoryIsValid = !filters.category || categoryValues.has(normalizeText(filters.category));
     if (['', 'in-stock', 'sold-out'].includes(filters.availability) && pricesAreValid && categoryIsValid
       && !validatePriceRange(filters.minPrice, filters.maxPrice)) {
       if (getActiveAdvancedCriteriaCount(filters) >= 2) {
-        return { mode, filters };
+      return { mode, filters, taxonomy: taxonomyState.taxonomy };
       }
     }
   }
-  return { mode: 'basic' };
+  return { mode: 'basic', taxonomy: taxonomyState.taxonomy };
 }
 
-function buildSearchUrl(searchState) {
+function getTaxonomyFromUrl(products) {
+  const params = new URLSearchParams(window.location.search);
+  const rawCategory = params.get('category');
+  const rawSubcategory = params.get('subcategory');
+  if (!rawCategory && !rawSubcategory) return { taxonomy: {} };
+  if (!rawCategory && rawSubcategory) {
+    return { taxonomy: { category: '__invalid_category__', subcategory: rawSubcategory } };
+  }
+
+  const taxonomy = getCatalogTaxonomy(products);
+  const categoryEntry = [...taxonomy.keys()].find(value => normalizeText(value) === normalizeText(rawCategory));
+  if (!categoryEntry) return { taxonomy: { category: rawCategory || '', subcategory: rawSubcategory || '' } };
+  if (!rawSubcategory) return { taxonomy: { category: categoryEntry } };
+  const subcategoryEntry = [...taxonomy.get(categoryEntry)].find(value => normalizeText(value) === normalizeText(rawSubcategory));
+  return { taxonomy: { category: categoryEntry, subcategory: subcategoryEntry || rawSubcategory } };
+}
+
+function buildUrl(searchState) {
   const params = new URLSearchParams();
+  const taxonomy = searchState.taxonomy || {};
+  if (taxonomy.category) params.set('category', taxonomy.category);
+  if (taxonomy.subcategory) params.set('subcategory', taxonomy.subcategory);
+  if (!searchState.mode) {
+    const query = params.toString();
+    return query ? `${window.location.pathname}?${query}` : window.location.pathname;
+  }
   params.set('mode', searchState.mode);
   if (searchState.mode === 'basic') {
     params.set('field', searchState.field);
@@ -184,12 +219,32 @@ function buildSearchUrl(searchState) {
   } else {
     const filters = searchState.filters || {};
     if (filters.text) params.set('text', filters.text);
-    if (filters.category) params.set('category', filters.category);
+    if (filters.category) params.set('searchCategory', filters.category);
     if (filters.availability) params.set('availability', filters.availability);
     if (filters.minPrice !== null && filters.minPrice !== '') params.set('minPrice', filters.minPrice);
     if (filters.maxPrice !== null && filters.maxPrice !== '') params.set('maxPrice', filters.maxPrice);
   }
   return `${window.location.pathname}?${params.toString()}`;
+}
+
+function hasActiveTaxonomy(taxonomy = {}) {
+  return Boolean(normalizeText(taxonomy.category) || normalizeText(taxonomy.subcategory));
+}
+
+function updateTaxonomyFilterControl(taxonomy) {
+  const control = document.getElementById('removeTaxonomyFilter');
+  if (!control) return;
+  const active = hasActiveTaxonomy(taxonomy);
+  control.hidden = !active;
+  if (!active || control.dataset.bound) return;
+  control.dataset.bound = 'true';
+  control.addEventListener('click', () => {
+    const state = getSearchStateFromUrl(allCatalogProducts);
+    const nextState = { ...state, taxonomy: {} };
+    window.history.pushState({}, '', buildUrl(nextState));
+    currentTaxonomy = {};
+    applySearchState(nextState, false);
+  });
 }
 
 function restoreSearchControls(state) {
@@ -312,6 +367,7 @@ function createCatalogCard(product) {
   const category = document.createElement('p');
   category.className = 'catalog-card__category';
   category.textContent = getProductText(product.categoria, 'Categoría no disponible');
+  if (product.subcategoria) category.textContent += ` · ${product.subcategoria}`;
   content.appendChild(category);
 
   const description = document.createElement('p');

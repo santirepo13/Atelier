@@ -42,6 +42,27 @@ export function filterAdvancedProducts(products, filters = {}) {
   });
 }
 
+export function filterTaxonomyProducts(products, taxonomy = {}) {
+  const category = normalizeText(taxonomy.category);
+  const subcategory = normalizeText(taxonomy.subcategory);
+  return (products || []).filter(product => (
+    (!category || normalizeText(product?.categoria) === category)
+    && (!subcategory || normalizeText(product?.subcategoria) === subcategory)
+  ));
+}
+
+export function getCatalogTaxonomy(products) {
+  const taxonomy = new Map();
+  (products || []).forEach(product => {
+    const category = String(product?.categoria ?? '').trim();
+    const subcategory = String(product?.subcategoria ?? '').trim();
+    if (!category || !subcategory) return;
+    if (!taxonomy.has(category)) taxonomy.set(category, new Set());
+    taxonomy.get(category).add(subcategory);
+  });
+  return taxonomy;
+}
+
 export function getActiveAdvancedCriteriaCount(filters = {}) {
   const hasText = Boolean(normalizeText(filters.text));
   const hasCategory = Boolean(normalizeText(filters.category));

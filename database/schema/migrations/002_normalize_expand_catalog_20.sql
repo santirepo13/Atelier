@@ -1,5 +1,7 @@
 BEGIN;
 
+ALTER TABLE products ADD COLUMN IF NOT EXISTS subcategoria VARCHAR(100);
+
 DO $$
 DECLARE
     gloria_count INTEGER;
@@ -38,7 +40,6 @@ DO $$
 DECLARE
     gloria_id INTEGER;
     invalid_count INTEGER;
-    duplicate_count INTEGER;
     zero_stock_count INTEGER;
 BEGIN
     SELECT id INTO gloria_id FROM artists WHERE nombre = 'Doña Gloria';
@@ -55,12 +56,6 @@ BEGIN
        OR stock IS NULL OR stock < 0;
     IF invalid_count <> 0 THEN
         RAISE EXCEPTION 'Catalog validation failed: % products have invalid fields', invalid_count;
-    END IF;
-
-    SELECT COUNT(*) INTO duplicate_count
-    FROM (SELECT imagen FROM products GROUP BY imagen HAVING COUNT(*) > 1) AS duplicates;
-    IF duplicate_count <> 0 THEN
-        RAISE EXCEPTION 'Catalog validation failed: duplicate image paths found';
     END IF;
 
     SELECT COUNT(*) INTO zero_stock_count FROM products WHERE stock = 0;

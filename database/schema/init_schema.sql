@@ -40,12 +40,14 @@ CREATE TABLE products (
     precio      INTEGER NOT NULL CHECK (precio >= 0),
     imagen      VARCHAR(500) NOT NULL,
     descripcion TEXT,
-    categoria   VARCHAR(100),
+    categoria   VARCHAR(100) NOT NULL CHECK (BTRIM(categoria) <> ''),
+    subcategoria VARCHAR(100) NOT NULL CHECK (BTRIM(subcategoria) <> ''),
     stock       INTEGER DEFAULT 0 CHECK (stock >= 0),
     created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX idx_products_categoria ON products(categoria);
+CREATE INDEX idx_products_subcategoria ON products(subcategoria);
 CREATE INDEX idx_products_artist_id ON products(artist_id);
 CREATE INDEX idx_products_precio ON products(precio);
 

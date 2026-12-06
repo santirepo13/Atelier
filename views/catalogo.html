@@ -18,6 +18,10 @@
     </a>
     <div class="botones-header">
       <div class="menu"><a class="header-link" href="index.html">Inicio</a></div>
+      <div class="menu dropdown product-nav-desktop" data-product-navigation="desktop">
+        <button class="product-nav-root-toggle" type="button" aria-expanded="false" aria-controls="submenuProductos">Productos ▼</button>
+        <div id="submenuProductos" class="subcategorias product-navigation-dropdown" hidden><div data-product-navigation-items></div></div>
+      </div>
       <div class="menu"><a class="header-link" href="catalogo.html" aria-current="page">Catálogo</a></div>
       <div class="menu"><button onclick="location.href='/views/login.html'">Iniciar Sesión</button></div>
     </div>
@@ -29,6 +33,10 @@
     <ul class="sidebar-lista">
       <li><a href="index.html">Inicio</a></li>
       <li><a href="catalogo.html" aria-current="page">Catálogo</a></li>
+      <li class="product-nav-mobile" data-product-navigation="mobile">
+        <button class="submenu-toggle product-nav-root-toggle" type="button" aria-expanded="false" aria-controls="mobileProductSubmenu">Productos ▼</button>
+        <div data-product-navigation-items></div>
+      </li>
       <li class="sidebar-user-li">
         <button id="sidebarUserBtn" class="usuario-btn">Iniciar Sesión</button>
         <div id="sidebarUserMenu" class="sidebar-user-menu"><button id="sidebarHistorialBtn">Historial</button><button id="sidebarLogoutBtn">Cerrar sesión</button></div>
@@ -111,7 +119,8 @@
         </form>
       </section>
 
-      <p id="catalogSearchFeedback" class="catalog-search__feedback" aria-live="polite"></p>
+       <p id="catalogSearchFeedback" class="catalog-search__feedback" aria-live="polite"></p>
+       <button id="removeTaxonomyFilter" class="catalog-search__clear" type="button" hidden>Quitar filtro de categoría</button>
     </section>
 
     <p id="catalogResultsSummary" class="catalog-results-summary" aria-live="polite"></p>
@@ -130,6 +139,7 @@
   </footer>
 
   <script type="module" src="../js/version.js"></script>
+  <script type="module" src="../js/siteNavigation.js"></script>
   <script type="module" src="../js/app.js"></script>
   <script type="module" src="../js/auth-state.js"></script>
 </body>

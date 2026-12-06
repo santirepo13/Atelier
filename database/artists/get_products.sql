@@ -5,6 +5,7 @@ SELECT
     imagen,
     descripcion,
     categoria,
+    subcategoria,
     stock,
     artist_id
 FROM products

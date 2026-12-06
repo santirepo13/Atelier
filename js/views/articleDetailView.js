@@ -64,6 +64,7 @@ function renderArticle(product, container) {
   const category = document.createElement('p');
   category.className = 'article-detail__category';
   appendLabeledText(category, 'Categoría:', getProductText(product.categoria, 'Categoría no disponible'));
+  if (product.subcategoria) category.append(` · ${product.subcategoria}`);
   info.appendChild(category);
 
   const price = document.createElement('p');

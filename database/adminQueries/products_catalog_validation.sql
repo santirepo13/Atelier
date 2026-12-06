@@ -8,11 +8,13 @@ FROM products AS product
 JOIN artists AS artist ON artist.id = product.artist_id
 GROUP BY artist.nombre;
 
-SELECT id, nombre, categoria, precio, imagen, stock, artist_id
+SELECT id, nombre, categoria, subcategoria, precio, imagen, stock, artist_id
 FROM products
 WHERE artist_id IS NULL
    OR categoria IS NULL
    OR BTRIM(categoria) = ''
+   OR subcategoria IS NULL
+   OR BTRIM(subcategoria) = ''
    OR imagen IS NULL
    OR BTRIM(imagen) = ''
    OR precio < 0

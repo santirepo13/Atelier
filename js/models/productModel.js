@@ -6,6 +6,7 @@
  * @property {number} precio
  * @property {string} imagen
  * @property {string} [categoria]
+ * @property {string} [subcategoria]
  * @property {number} stock
  */
 
