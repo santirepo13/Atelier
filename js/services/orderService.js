@@ -3,6 +3,7 @@ import { fetchAPI } from './api.js';
 export async function createOrder(items, paymentMethod, total) {
   return fetchAPI('/orders', {
     method: 'POST',
+    expectedStatus: 201,
     body: JSON.stringify({ items, paymentMethod, total }),
   });
 }

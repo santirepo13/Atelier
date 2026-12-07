@@ -11,7 +11,6 @@ import { fetchAPI } from './api.js';
 
 export async function login(email, password, claveTipo, claveRespuesta) {
   const cred = await signInWithEmailAndPassword(auth, email, password);
-  const token = await cred.user.getIdToken();
 
   try {
     const data = await fetchAPI('/users/2auth', {
@@ -30,19 +29,26 @@ export async function login(email, password, claveTipo, claveRespuesta) {
   return cred.user;
 }
 
-export async function googleLogin() {
-  const provider = new GoogleAuthProvider();
-  const cred = await signInWithPopup(auth, provider);
+export async function getAccountState(user = auth.currentUser) {
+  if (!user) return { user: null, accountState: 'signed-out' };
+
+  const token = await user.getIdToken();
 
   try {
-    await fetchAPI('/users/profile');
-    return { user: cred.user, isNewUser: false };
+    await fetchAPI('/users/profile', { authToken: token });
+    return { user, accountState: 'existing' };
   } catch (err) {
     if (err.status === 404) {
-      return { user: cred.user, isNewUser: true };
+      return { user, accountState: 'needs-profile' };
     }
     throw err;
   }
+}
+
+export async function googleLogin() {
+  const provider = new GoogleAuthProvider();
+  const cred = await signInWithPopup(auth, provider);
+  return getAccountState(cred.user);
 }
 
 export async function completeGoogleRegistration(username, claveTipo, claveResp) {
@@ -66,7 +72,6 @@ export async function register(formData) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
   await updateProfile(cred.user, { displayName: username });
 
-  const token = await cred.user.getIdToken();
   await fetchAPI('/users', {
     method: 'POST',
     body: JSON.stringify({

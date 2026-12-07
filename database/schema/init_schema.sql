@@ -83,6 +83,7 @@ CREATE TABLE order_items (
     product_id      INTEGER NOT NULL REFERENCES products(id),
     product_name    VARCHAR(200) NOT NULL,
     product_price   INTEGER NOT NULL,
+    product_image   VARCHAR(500) NOT NULL,
     quantity        INTEGER NOT NULL CHECK (quantity >= 1)
 );
 

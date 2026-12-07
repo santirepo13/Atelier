@@ -8,6 +8,10 @@ export async function loginWithGoogle() {
   return authService.googleLogin();
 }
 
+export async function getAccountState(user) {
+  return authService.getAccountState(user);
+}
+
 export async function completeGoogleRegistration(username, claveTipo, claveResp) {
   return authService.completeGoogleRegistration(username, claveTipo, claveResp);
 }

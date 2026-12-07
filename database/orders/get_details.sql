@@ -1,3 +1,6 @@
-SELECT oi.product_id, oi.product_name, oi.product_price, oi.quantity
+SELECT oi.order_id, oi.product_id, oi.product_name, oi.product_price, oi.product_image, oi.quantity
 FROM order_items oi
-WHERE oi.order_id = $1;
+JOIN orders o ON o.id = oi.order_id
+WHERE oi.order_id = ANY($1::INTEGER[])
+  AND o.user_id = $2
+ORDER BY oi.order_id, oi.id;

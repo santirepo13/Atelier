@@ -5,6 +5,8 @@ import { validateCardNumber, validateCVV, validateExpiry, validateRequired } fro
 
 let customPagoOverlay;
 let customPagoModal;
+let selectedPaymentMethod = null;
+let orderCreationActive = false;
 
 export function init() {
   customPagoOverlay = document.getElementById('customPagoOverlay');
@@ -37,6 +39,7 @@ function loaderHTML(texto) {
 
 export function showPaymentSelection() {
   if (!customPagoModal) return;
+  selectedPaymentMethod = null;
   customPagoModal.className = 'custom-pago-modal pago-step-mini';
   customPagoModal.innerHTML = `
     <span id="closePagoModal">&times;</span>
@@ -49,6 +52,7 @@ export function showPaymentSelection() {
 
 export async function showCardStep() {
   if (!customPagoModal) return;
+  selectedPaymentMethod = 'card';
   const total = await getCartTotal();
   customPagoModal.className = 'custom-pago-modal pago-step-medium';
   customPagoModal.innerHTML = `
@@ -106,6 +110,7 @@ export async function showCardStep() {
 
 export async function showPSEStep() {
   if (!customPagoModal) return;
+  selectedPaymentMethod = 'PSE';
   const total = await getCartTotal();
   customPagoModal.className = 'custom-pago-modal pago-step-medium';
   customPagoModal.innerHTML = `
@@ -147,6 +152,7 @@ export async function showPSEStep() {
 
 export async function showEfectyStep() {
   if (!customPagoModal) return;
+  selectedPaymentMethod = 'Efecty';
   const total = await getCartTotal();
   customPagoModal.className = 'custom-pago-modal pago-step-medium';
   customPagoModal.innerHTML = `
@@ -191,10 +197,30 @@ async function showEfectyInfo() {
 }
 
 function processPayment(texto) {
+  if (orderCreationActive) return;
   customPagoModal.className = 'custom-pago-modal pago-step-medium';
   customPagoModal.innerHTML = `<span id="closePagoModal" style="visibility:hidden;">&times;</span>${loaderHTML(texto)}`;
   const ms = texto.includes('aliado') ? 3400 : 3800;
-  setTimeout(showPaymentSuccess, ms);
+  setTimeout(() => createOrderAfterPayment(), ms);
+}
+
+async function createOrderAfterPayment() {
+  if (orderCreationActive) return;
+  orderCreationActive = true;
+  try {
+    const items = await cartController.getCartItems();
+    if (cartController.isCartEmpty(items)) {
+      throw new Error('Tu carrito está vacío.');
+    }
+    const total = cartController.calculateCartTotal(items);
+    await orderController.createOrder(items, selectedPaymentMethod, total);
+    window.dispatchEvent(new Event('cart-updated'));
+    showPaymentSuccess();
+  } catch (err) {
+    showPaymentError(err);
+  } finally {
+    orderCreationActive = false;
+  }
 }
 
 function showPaymentSuccess() {
@@ -203,26 +229,35 @@ function showPaymentSuccess() {
     <span id="closePagoModal">&times;</span>
     <h2>¡Compra realizada con éxito!</h2>
     <p style="margin-bottom:16px;">Tu pago fue procesado y tu compra quedó registrada.<br><b>Gracias por confiar en ATELIER.</b></p>
-    <button class="pago-btn" id="btnFinalizarCompra">Finalizar</button>`;
+    <button class="pago-btn" id="btnVerHistorial">Ver mi historial</button>
+    <button class="pago-btn" id="btnSeguirComprando">Seguir comprando</button>`;
   document.getElementById('closePagoModal').onclick = closePaymentWizard;
-  document.getElementById('btnFinalizarCompra').addEventListener('click', finalizeOrder);
+  document.getElementById('btnVerHistorial').onclick = () => window.location.replace('/views/history.html');
+  document.getElementById('btnSeguirComprando').onclick = closePaymentWizard;
 }
 
-async function finalizeOrder() {
-  try {
-    const items = await cartController.getCartItems();
-    if (cartController.isCartEmpty(items)) {
-      alert('Tu carrito está vacío.');
-      return;
-    }
-    const total = cartController.calculateCartTotal(items);
-    const paymentMethod = 'card';
-    await orderController.createOrder(items, paymentMethod, total);
-    closePaymentWizard();
-    window.dispatchEvent(new Event('cart-updated'));
-  } catch (err) {
-    alert('Error al procesar pedido: ' + err.message);
-  }
+function showPaymentError(error) {
+  customPagoModal.className = 'custom-pago-modal pago-step-large';
+  customPagoModal.replaceChildren();
+  const closeButton = document.createElement('button');
+  closeButton.id = 'closePagoModal';
+  closeButton.type = 'button';
+  closeButton.textContent = '×';
+  closeButton.onclick = closePaymentWizard;
+  const title = document.createElement('h2');
+  title.textContent = 'No pudimos registrar tu compra';
+  const message = document.createElement('p');
+  message.style.marginBottom = '16px';
+  message.textContent = error.message || 'Inténtalo de nuevo.';
+  const retryButton = document.createElement('button');
+  retryButton.className = 'pago-btn';
+  retryButton.textContent = 'Reintentar';
+  retryButton.onclick = () => processPayment('Procesando pago...');
+  const cancelButton = document.createElement('button');
+  cancelButton.className = 'pago-btn';
+  cancelButton.textContent = 'Cancelar';
+  cancelButton.onclick = closePaymentWizard;
+  customPagoModal.append(closeButton, title, message, retryButton, cancelButton);
 }
 
 window.paymentView = {

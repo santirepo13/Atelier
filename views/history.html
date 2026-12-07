@@ -49,7 +49,7 @@
 
         <!-- Botón Inicio / Usuario -->
         <div class="menu">
-            <button onclick="location.href='views/login.html'">Iniciar Sesión</button>
+            <button onclick="location.href='/views/login.html'">Iniciar Sesión</button>
         </div>
     </div>
 </header>
@@ -104,13 +104,15 @@
 
 <!-- ░░░ CONTENIDO PRINCIPAL ░░░ -->
 <main style="max-width:900px; margin:40px auto;">
+    <section id="historyStatus" class="history-status-region" aria-live="polite" aria-atomic="true"></section>
     <div id="historialWrapper"></div>
 </main>
 
 <!-- ░░░ POP‑UP GALERÍA ░░░ -->
-<div id="galeriaOverlay" style="display:none;">
-    <div class="galeria-modal">
-        <span class="gal-cerrar" onclick="cerrarGaleria()">&times;</span>
+<div id="galeriaOverlay" class="gallery-overlay" hidden>
+    <div class="galeria-modal" role="dialog" aria-modal="true" aria-labelledby="galeriaTitle">
+        <button id="galeriaClose" class="gal-cerrar" type="button" aria-label="Cerrar imagen ampliada">&times;</button>
+        <h2 id="galeriaTitle" class="sr-only">Imagen ampliada del producto</h2>
         <img id="galeriaImg" class="gal-img" src="" alt="Imagen del producto" />
     </div>
 </div>
@@ -119,7 +121,7 @@
 <footer>
     <div class="footer-container">
         <div class="footer-logo">
-            <img src="./img/imagenLogo.png" alt="Logo ATELIER" />
+            <img src="../img/imagenLogo.png" alt="Logo ATELIER" />
             <p>Arte que cuenta historias</p>
         </div>
 

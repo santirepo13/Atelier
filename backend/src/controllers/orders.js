@@ -45,7 +45,7 @@ exports.create = async (req, res, next) => {
     // Insert order items (denormalized)
     for (const item of items) {
       await client.query(queries.orders.create_item, [
-        orderId, item.product_id, item.nombre, item.precio, item.quantity
+        orderId, item.product_id, item.nombre, item.precio, item.imagen, item.quantity
       ]);
     }
 
@@ -67,11 +67,17 @@ exports.getOrders = async (req, res, next) => {
   try {
     const ordersResult = await dbQuery(queries.orders.get_orders, [req.uid]);
     const orders = ordersResult.rows;
-    // Fetch details for each order
-    for (const order of orders) {
-      const detailsResult = await dbQuery(queries.orders.get_details, [order.id]);
-      order.items = detailsResult.rows;
+    const orderIds = orders.map(order => order.id);
+    const detailsResult = orderIds.length === 0
+      ? { rows: [] }
+      : await dbQuery(queries.orders.get_details, [orderIds, req.uid]);
+    const detailsByOrderId = new Map();
+    for (const detail of detailsResult.rows) {
+      const items = detailsByOrderId.get(detail.order_id) || [];
+      items.push(detail);
+      detailsByOrderId.set(detail.order_id, items);
     }
+    for (const order of orders) order.items = detailsByOrderId.get(order.id) || [];
     res.json(orders);
   } catch (err) { next(err); }
 };
@@ -81,7 +87,7 @@ exports.getOrder = async (req, res, next) => {
     const orderResult = await dbQuery(queries.orders.get_order, [req.params.id, req.uid]);
     if (orderResult.rows.length === 0) return res.status(404).json({ error: 'Pedido no encontrado' });
     const order = orderResult.rows[0];
-    const detailsResult = await dbQuery(queries.orders.get_details, [order.id]);
+    const detailsResult = await dbQuery(queries.orders.get_details, [[order.id], req.uid]);
     order.items = detailsResult.rows;
     res.json(order);
   } catch (err) { next(err); }
